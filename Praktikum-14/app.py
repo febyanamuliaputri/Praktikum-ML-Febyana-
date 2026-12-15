@@ -4,13 +4,37 @@ import json
 import joblib
 import pandas as pd
 import streamlit as st
+from pathlib import Path
 
-st.set_page_config(page_title="Prediksi Diagnosis Tumor Payudara", page_icon="🩺", layout="wide")
+BASE_DIR = Path(__file__).resolve().parent
 
+st.set_page_config(
+    page_title="Prediksi Diagnosis Tumor Payudara",
+    page_icon="🩺",
+    layout="wide"
+)
 
 @st.cache_resource
 def muat_model():
-    return joblib.load("model_terbaik.pkl"), json.load(open("feature_info.json"))
+    model_path = BASE_DIR / "model_terbaik.pkl"
+    info_path = BASE_DIR / "feature_info.json"
+
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"File model tidak ditemukan: {model_path}"
+        )
+
+    if not info_path.exists():
+        raise FileNotFoundError(
+            f"File metadata tidak ditemukan: {info_path}"
+        )
+
+    model = joblib.load(model_path)
+
+    with open(info_path, "r", encoding="utf-8") as f:
+        info = json.load(f)
+
+    return model, info
 
 
 model, info = muat_model()
